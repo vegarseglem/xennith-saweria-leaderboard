@@ -50,6 +50,93 @@ export default {
       return res;
     }
 
+    // 1b. Lookup username Roblox -> userId + avatar/karakter thumbnail (cache edge)
+    if (request.method === "GET" && url.pathname === "/roblox/avatar") {
+      const username = (url.searchParams.get("username") || "").trim();
+      const rawType = url.searchParams.get("type");
+      const type =
+        rawType === "bust"
+          ? "avatar-bust"
+          : rawType === "full"
+            ? "avatar"
+            : "avatar-headshot";
+      const size =
+        type === "avatar"
+          ? "420x420"
+          : type === "avatar-bust"
+            ? "150x150"
+            : "420x420";
+
+      if (!/^[A-Za-z0-9_]{2,20}$/.test(username)) {
+        return new Response(JSON.stringify({ found: false, imageUrl: null }), {
+          status: 200,
+          headers: {
+            "content-type": "application/json",
+            "cache-control": "public, max-age=300",
+            ...corsHeaders,
+          },
+        });
+      }
+
+      const cache = caches.default;
+      const cacheKey = new Request(
+        `${url.origin}/roblox/avatar?u=${encodeURIComponent(username.toLowerCase())}&t=${type}`,
+        { method: "GET" }
+      );
+      const cached = await cache.match(cacheKey);
+      if (cached) {
+        const cachedHeaders = new Headers(cached.headers);
+        Object.entries(corsHeaders).forEach(([k, v]) => cachedHeaders.set(k, v));
+        return new Response(cached.body, {
+          status: cached.status,
+          headers: cachedHeaders,
+        });
+      }
+
+      let payload = { found: false, userId: null, username, imageUrl: null };
+      try {
+        const userRes = await fetch("https://users.roblox.com/v1/usernames/users", {
+          method: "POST",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ usernames: [username], excludeBannedUsers: true }),
+        });
+
+        if (userRes.ok) {
+          const userData = await userRes.json();
+          const match = userData?.data?.[0];
+          if (match?.id) {
+            const thumbUrl = `https://thumbnails.roblox.com/v1/users/${type}?userIds=${match.id}&size=${size}&format=Png&isCircular=false`;
+            const thumbRes = await fetch(thumbUrl, { headers: { accept: "application/json" } });
+            if (thumbRes.ok) {
+              const thumbData = await thumbRes.json();
+              const img = thumbData?.data?.[0]?.imageUrl || null;
+              if (img) {
+                payload = {
+                  found: true,
+                  userId: match.id,
+                  username: match.name,
+                  imageUrl: img,
+                };
+              }
+            }
+          }
+        }
+      } catch (_) {
+        // Biarkan payload default found: false
+      }
+
+      const res = new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: {
+          "content-type": "application/json",
+          "cache-control": payload.found ? "public, max-age=86400" : "public, max-age=600",
+          ...corsHeaders,
+        },
+      });
+      ctx.waitUntil(cache.put(cacheKey, res.clone()));
+      return res;
+    }
+
     // 2. Relay webhook Discord
     if (
       request.method === "POST" &&
