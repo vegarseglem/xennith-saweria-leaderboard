@@ -1,4 +1,3 @@
-
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -177,6 +176,11 @@ export default {
           ...corsHeaders,
         },
       });
+    }
+
+    // 5. Fallback ke static assets (public/index.html)
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
     }
 
     return new Response("Not Found", { status: 404, headers: corsHeaders });
