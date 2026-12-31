@@ -1,1 +1,177 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xennith Saweria Leaderboard</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --card: #18181b;
+      --border: #27272a;
+      --crimson: #e60026;
+      --gold: #f5cd30;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 24px;
+    }
+
+    .wrap { max-width: 760px; margin: 0 auto; }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 16px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--crimson);
+      border-radius: 12px;
+    }
+
+    .header h1 { font-size: 18px; letter-spacing: 0.4px; }
+    .meta { font-size: 12px; color: var(--muted); }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 64px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .row.top-1 { border-color: rgba(245, 205, 48, 0.55); }
+    .row.top-2, .row.top-3 { border-color: rgba(230, 0, 38, 0.5); }
+
+    .rank {
+      font-weight: 700;
+      font-size: 14px;
+      text-align: center;
+      padding: 6px 0;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .top-1 .rank { color: var(--gold); background: rgba(245, 205, 48, 0.12); }
+    .top-2 .rank, .top-3 .rank { color: var(--crimson); background: rgba(230, 0, 38, 0.14); }
+
+    .name { font-weight: 600; font-size: 15px; }
+    .msg { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+
+    .right { text-align: right; }
+    .amount { font-weight: 700; color: var(--gold); font-size: 15px; }
+    .time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .state {
+      padding: 18px;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>TOP DONATUR SAWERIA</h1>
+        <div class="meta" id="statusText">Memuat data...</div>
+      </div>
+      <div class="meta" id="lastSync">WIB: -</div>
+    </div>
+    <div class="list" id="leaderboard">
+      <div class="state">Mengambil leaderboard...</div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://xennith-proxy.vegarseglem.workers.dev/saweria/leaderboard?limit=15";
+    const REFRESH_MS = 15000;
+
+    const formatRp = (num) => "Rp. " + Math.round(Number(num) || 0).toLocaleString("id-ID");
+
+    const formatWIB = (iso) => {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "-";
+      return d.toLocaleString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      }) + " WIB";
+    };
+
+    const escapeHtml = (str) =>
+      String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+
+    async function loadLeaderboard() {
+      const listEl = document.getElementById("leaderboard");
+      const statusEl = document.getElementById("statusText");
+      const syncEl = document.getElementById("lastSync");
+
+      try {
+        const res = await fetch(API_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const rows = await res.json();
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          listEl.innerHTML = `<div class="state">Belum ada data donasi di leaderboard.</div>`;
+          statusEl.textContent = "Terhubung • 0 donatur";
+          return;
+        }
+
+        listEl.innerHTML = rows.map((item, idx) => {
+          const rank = idx + 1;
+          const badge = rank === 1 ? "#1" : `#${rank}`;
+          const cls = rank === 1 ? "top-1" : rank === 2 ? "top-2" : rank === 3 ? "top-3" : "";
+          return `
+            <div class="row ${cls}">
+              <div class="rank">${badge}</div>
+              <div>
+                <div class="name">${escapeHtml(item.name || "Anonim")}</div>
+                <div class="msg">${escapeHtml(item.last_message || "-")}</div>
+              </div>
+              <div class="right">
+                <div class="amount">${formatRp(item.total)}</div>
+                <div class="time">${formatWIB(item.updated_at)}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        statusEl.textContent = `Terhubung • Top ${rows.length}`;
+        syncEl.textContent = formatWIB(new Date().toISOString());
+      } catch (err) {
+        listEl.innerHTML = `<div class="state">Gagal memuat leaderboard: ${escapeHtml(err.message)}</div>`;
+        statusEl.textContent = "Error koneksi Worker";
+      }
+    }
+
+    loadLeaderboard();
+    setInterval(loadLeaderboard, REFRESH_MS);
+  </script>
+</body>
+</html>
