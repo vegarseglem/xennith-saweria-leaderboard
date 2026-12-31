@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "xennith-proxy",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SAWERIA_KV",
+      "id": "b0705fae014e41288d4dbac8675b49d3"
+    }
+  ]
+}
