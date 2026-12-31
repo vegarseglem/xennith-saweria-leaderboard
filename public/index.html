@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Top Donatur Saweria — Xennith Tech</title>
+  <style>
+    :root {
+      --bg: #0A0A0A;
+      --card: #18181B;
+      --crimson: #E60026;
+      --gold: #F5CD30;
+      --muted: #A1A1AA;
+      --border: rgba(230, 0, 38, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, rgba(230, 0, 38, 0.14), var(--bg) 55%);
+      color: #FAFAFA;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 36px 16px;
+    }
+
+    .board {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: var(--gold);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-refresh {
+      background: var(--bg);
+      color: #FAFAFA;
+      border: 1px solid var(--crimson);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-refresh:hover {
+      background: rgba(230, 0, 38, 0.18);
+    }
+
+    .btn-refresh:active {
+      transform: scale(0.97);
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-left: 4px solid var(--crimson);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .row.rank-1 {
+      border-left-color: var(--gold);
+      background: linear-gradient(90deg, rgba(245, 205, 48, 0.12), var(--bg) 65%);
+    }
+
+    .row.rank-2,
+    .row.rank-3 {
+      border-left-color: var(--gold);
+    }
+
+    .left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .rank {
+      width: 34px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .meta {
+      min-width: 0;
+    }
+
+    .name {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .msg {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .amount {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--gold);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .footer {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .error {
+      color: #FF6B81;
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <div class="header">
+      <div>
+        <h1 class="title">🏆 TOP DONATUR SAWERIA</h1>
+        <p class="subtitle">saweria.co/basement • Auto-sync leaderboard</p>
+      </div>
+      <button id="refreshBtn" class="btn-refresh" type="button">Refresh</button>
+    </div>
+
+    <div id="list" class="list">
+      <div class="state">Memuat leaderboard...</div>
+    </div>
+
+    <div class="footer">
+      <span id="statusText">Menghubungkan...</span>
+      <span>WIB</span>
+    </div>
+  </main>
+
+  <script>
+    const ENDPOINT = "https://xennith-proxy.vegarseglem.workers.dev/saweria/leaderboard?limit=15";
+    const listEl = document.getElementById("list");
+    const statusEl = document.getElementById("statusText");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    function formatRp(amount) {
+      return "Rp. " + Number(amount || 0).toLocaleString("id-ID");
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    function badgeForRank(rank) {
+      if (rank === 1) return "🥇";
+      if (rank === 2) return "🥈";
+      if (rank === 3) return "🥉";
+      return `#${rank}`;
+    }
+
+    function normalizeRows(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (Array.isArray(payload?.data)) return payload.data;
+      if (Array.isArray(payload?.leaderboard)) return payload.leaderboard;
+      return [];
+    }
+
+    async function loadLeaderboard() {
+      refreshBtn.disabled = true;
+      try {
+        const res = await fetch(ENDPOINT, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const json = await res.json();
+        const rows = normalizeRows(json);
+
+        if (!rows.length) {
+          listEl.innerHTML = `<div class="state">Belum ada donasi Saweria tercatat.</div>`;
+        } else {
+          listEl.innerHTML = rows.map((row, i) => {
+            const rank = i + 1;
+            const name = row.name || row.donator_name || row.username || "Anonim";
+            const total = row.total ?? row.amount_raw ?? row.total_amount ?? 0;
+            const msg = row.last_message || row.message || "";
+
+            return `
+              <div class="row ${rank <= 3 ? `rank-${rank}` : ""}">
+                <div class="left">
+                  <div class="rank">${badgeForRank(rank)}</div>
+                  <div class="meta">
+                    <div class="name">${escapeHtml(name)}</div>
+                    ${msg ? `<div class="msg">“${escapeHtml(msg)}”</div>` : ""}
+                  </div>
+                </div>
+                <div class="amount">${formatRp(total)}</div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const timeWib = new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }).format(new Date());
+
+        statusEl.className = "";
+        statusEl.textContent = `Update terakhir: ${timeWib} WIB`;
+      } catch (err) {
+        listEl.innerHTML = `<div class="state error">Gagal memuat leaderboard (${escapeHtml(err.message)}).</div>`;
+        statusEl.className = "error";
+        statusEl.textContent = "Error koneksi ke proxy";
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    refreshBtn.addEventListener("click", loadLeaderboard);
+    loadLeaderboard();
+    setInterval(loadLeaderboard, 15000);
+  </script>
+</body>
+</html>
