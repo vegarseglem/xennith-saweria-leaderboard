@@ -18,7 +18,46 @@ function formatWaktuWIB(iso) {
   );
 }
 
+function extractRobloxUsernameFromMessage(message, donatorName) {
+  const tagged = String(message || "").match(/(?:rbx:|@)([A-Za-z0-9_]{2,20})\b/i);
+  if (tagged) return tagged[1];
+
+  const cleanName = String(donatorName || "").trim();
+  if (/^[A-Za-z0-9_]{3,20}$/.test(cleanName) && !/^(anonim|anonymous|guest|someguy|admin)$/i.test(cleanName)) {
+    return cleanName;
+  }
+  return null;
+}
+
+async function fetchRobloxBustUrl(username) {
+  if (!username) return null;
+  try {
+    const userRes = await fetch("https://users.roblox.com/v1/usernames/users", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ usernames: [username], excludeBannedUsers: true }),
+    });
+    if (!userRes.ok) return null;
+    const userData = await userRes.json();
+    const userId = userData?.data?.[0]?.id;
+    if (!userId) return null;
+
+    const thumbRes = await fetch(
+      `https://thumbnails.roblox.com/v1/users/avatar-bust?userIds=${userId}&size=150x150&format=Png&isCircular=false`,
+      { headers: { accept: "application/json" } }
+    );
+    if (!thumbRes.ok) return null;
+    const thumbData = await thumbRes.json();
+    return thumbData?.data?.[0]?.imageUrl || null;
+  } catch (_) {
+    return null;
+  }
+}
+
 async function sendSaweriaToDiscord(env, { donatorName, amount, total, message, updatedAt }) {
+  const rbxUser = extractRobloxUsernameFromMessage(message, donatorName);
+  const avatarUrl = await fetchRobloxBustUrl(rbxUser);
+
   const embed = {
     title: "Donasi Saweria Masuk",
     color: 0xef4444,
@@ -33,6 +72,13 @@ async function sendSaweriaToDiscord(env, { donatorName, amount, total, message, 
     timestamp: updatedAt,
   };
 
+  if (rbxUser) {
+    embed.fields.splice(1, 0, { name: "Roblox", value: `@${rbxUser}`, inline: true });
+  }
+  if (avatarUrl) {
+    embed.thumbnail = { url: avatarUrl };
+  }
+
   if (env.DISCORD_BOT_TOKEN) {
     const botRes = await fetch(
       `https://discord.com/api/v10/channels/${SAWERIA_DISCORD_CHANNEL_ID}/messages`,
@@ -46,13 +92,14 @@ async function sendSaweriaToDiscord(env, { donatorName, amount, total, message, 
       }
     );
     if (botRes.ok) return;
+    console.error("Discord Bot API error:", botRes.status, await botRes.text());
   }
 
   const targetWebhook =
     env.SAWERIA_DISCORD_WEBHOOK_URL || env.DONATION_WEBHOOK_URL || env.DISCORD_WEBHOOK_URL;
   if (!targetWebhook) return;
 
-  await fetch(targetWebhook, {
+  const hookRes = await fetch(targetWebhook, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
@@ -60,6 +107,9 @@ async function sendSaweriaToDiscord(env, { donatorName, amount, total, message, 
       embeds: [embed],
     }),
   });
+  if (!hookRes.ok) {
+    console.error("Discord Webhook error:", hookRes.status, await hookRes.text());
+  }
 }
 
 export default {
@@ -271,17 +321,20 @@ export default {
         const raw = await env.SAWERIA_KV.get("top_donors", "json");
         const donors = raw && typeof raw === "object" ? raw : {};
         const key = donatorName.toLowerCase();
+        const incomingMessage = String(data.message ?? "").trim();
 
         if (donors[key]) {
           donors[key].total = Number(donors[key].total || 0) + amount;
           donors[key].name = donatorName;
-          donors[key].last_message = String(data.message ?? donors[key].last_message ?? "");
+          if (incomingMessage) {
+            donors[key].last_message = incomingMessage;
+          }
           donors[key].updated_at = new Date().toISOString();
         } else {
           donors[key] = {
             name: donatorName,
             total: amount,
-            last_message: String(data.message ?? ""),
+            last_message: incomingMessage,
             updated_at: new Date().toISOString(),
           };
         }
