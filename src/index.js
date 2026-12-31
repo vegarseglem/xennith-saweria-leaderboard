@@ -3,7 +3,6 @@ export default {
     const url = new URL(request.url);
     const allowedOrigin = env.ALLOWED_ORIGIN || "*";
 
-    // Preflight CORS
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
@@ -21,7 +20,7 @@ export default {
       if (!userIds || !/^\d+(,\d+)*$/.test(userIds)) {
         return new Response(JSON.stringify({ error: "Invalid userIds" }), {
           status: 400,
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", "access-control-allow-origin": allowedOrigin },
         });
       }
 
@@ -52,7 +51,7 @@ export default {
       return res;
     }
 
-    // 2. Relay webhook Discord (Feedback & Donasi)
+    // 2. Relay webhook Discord
     if (
       request.method === "POST" &&
       (url.pathname === "/webhook" || url.pathname === "/webhook/donation")
@@ -79,10 +78,13 @@ export default {
         body: payload,
       });
 
-      return new Response(await discordRes.text(), { status: discordRes.status });
+      return new Response(await discordRes.text(), {
+        status: discordRes.status,
+        headers: { "access-control-allow-origin": allowedOrigin },
+      });
     }
 
-    // 3. Webhook receiver Saweria -> simpan akumulasi ke KV
+    // 3. Webhook Saweria -> simpan ke KV
     if (request.method === "POST" && url.pathname === "/saweria") {
       if (env.SAWERIA_WEBHOOK_SECRET) {
         const token =
@@ -92,7 +94,7 @@ export default {
         if (token !== env.SAWERIA_WEBHOOK_SECRET) {
           return new Response(JSON.stringify({ error: "Unauthorized" }), {
             status: 401,
-            headers: { "content-type": "application/json" },
+            headers: { "content-type": "application/json", "access-control-allow-origin": allowedOrigin },
           });
         }
       }
@@ -100,7 +102,7 @@ export default {
       if (!env.SAWERIA_KV) {
         return new Response(JSON.stringify({ error: "SAWERIA_KV binding missing" }), {
           status: 500,
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", "access-control-allow-origin": allowedOrigin },
         });
       }
 
@@ -112,7 +114,7 @@ export default {
         if (!Number.isFinite(amount) || amount <= 0) {
           return new Response(JSON.stringify({ ok: true, ignored: true }), {
             status: 200,
-            headers: { "content-type": "application/json" },
+            headers: { "content-type": "application/json", "access-control-allow-origin": allowedOrigin },
           });
         }
 
@@ -138,22 +140,22 @@ export default {
 
         return new Response(JSON.stringify({ ok: true, donator: donors[key] }), {
           status: 200,
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", "access-control-allow-origin": allowedOrigin },
         });
       } catch (err) {
         return new Response(JSON.stringify({ error: "Invalid JSON", detail: String(err) }), {
           status: 400,
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", "access-control-allow-origin": allowedOrigin },
         });
       }
     }
 
-    // 4. GET Leaderboard Saweria untuk Website
+    // 4. GET Leaderboard Saweria
     if (request.method === "GET" && url.pathname === "/saweria/leaderboard") {
       if (!env.SAWERIA_KV) {
         return new Response(JSON.stringify({ error: "SAWERIA_KV binding missing" }), {
           status: 500,
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", "access-control-allow-origin": allowedOrigin },
         });
       }
 
@@ -177,11 +179,9 @@ export default {
       });
     }
 
-    // 5. Fallback ke Static Assets (index.html) untuk GET / dan aset lain
-    if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
-    }
-
-    return new Response("Not Found", { status: 404 });
+    return new Response("Not Found", {
+      status: 404,
+      headers: { "access-control-allow-origin": allowedOrigin },
+    });
   },
 };
