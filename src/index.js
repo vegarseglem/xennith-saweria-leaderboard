@@ -1,3 +1,67 @@
+const SAWERIA_DISCORD_CHANNEL_ID = "1579745063536300042";
+
+function formatRupiahWIB(amount) {
+  const n = Math.round(Number(amount) || 0);
+  return "Rp. " + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function formatWaktuWIB(iso) {
+  return (
+    new Date(iso).toLocaleString("id-ID", {
+      timeZone: "Asia/Jakarta",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }) + " WIB"
+  );
+}
+
+async function sendSaweriaToDiscord(env, { donatorName, amount, total, message, updatedAt }) {
+  const embed = {
+    title: "Donasi Saweria Masuk",
+    color: 0xef4444,
+    fields: [
+      { name: "Donatur", value: donatorName || "Anonim", inline: true },
+      { name: "Nominal Donasi", value: formatRupiahWIB(amount), inline: true },
+      { name: "Total Akumulasi", value: formatRupiahWIB(total), inline: true },
+      { name: "Pesan", value: (message || "-").slice(0, 1024), inline: false },
+      { name: "Waktu", value: formatWaktuWIB(updatedAt), inline: true },
+    ],
+    footer: { text: `Xennith Tech • Channel ${SAWERIA_DISCORD_CHANNEL_ID}` },
+    timestamp: updatedAt,
+  };
+
+  if (env.DISCORD_BOT_TOKEN) {
+    const botRes = await fetch(
+      `https://discord.com/api/v10/channels/${SAWERIA_DISCORD_CHANNEL_ID}/messages`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
+        },
+        body: JSON.stringify({ embeds: [embed] }),
+      }
+    );
+    if (botRes.ok) return;
+  }
+
+  const targetWebhook =
+    env.SAWERIA_DISCORD_WEBHOOK_URL || env.DONATION_WEBHOOK_URL || env.DISCORD_WEBHOOK_URL;
+  if (!targetWebhook) return;
+
+  await fetch(targetWebhook, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      username: "Xennith Saweria",
+      embeds: [embed],
+    }),
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -170,7 +234,7 @@ export default {
       });
     }
 
-    // 3. Webhook Saweria -> simpan ke KV
+    // 3. Webhook Saweria -> simpan ke KV + kirim notifikasi Discord
     if (request.method === "POST" && url.pathname === "/saweria") {
       if (env.SAWERIA_WEBHOOK_SECRET) {
         const token =
@@ -223,6 +287,16 @@ export default {
         }
 
         await env.SAWERIA_KV.put("top_donors", JSON.stringify(donors));
+
+        ctx.waitUntil(
+          sendSaweriaToDiscord(env, {
+            donatorName,
+            amount,
+            total: donors[key].total,
+            message: donors[key].last_message,
+            updatedAt: donors[key].updated_at,
+          })
+        );
 
         return new Response(JSON.stringify({ ok: true, donator: donors[key] }), {
           status: 200,
