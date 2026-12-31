@@ -6,416 +6,594 @@
   <title>Xennith Tech — Saweria Leaderboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #070709;
-      --bg-elevated: rgba(24, 24, 27, 0.84);
-      --bg-card: rgba(18, 18, 22, 0.92);
-      --bg-hover: rgba(34, 34, 41, 0.96);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(230, 0, 38, 0.45);
-      --crimson: #e60026;
-      --crimson-glow: rgba(230, 0, 38, 0.28);
-      --gold: #f5cd30;
-      --gold-soft: rgba(245, 205, 48, 0.14);
-      --silver: #d4d4d8;
-      --bronze: #f97316;
-      --text: #fafafa;
-      --muted: #a1a1aa;
-      --ok: #22c55e;
-      --err: #ef4444;
+      --bg-base: #060608;
+      --bg-elevated: #11080b;
+      --glass: #100d10;
+      --glass-strong: #191114;
+      --dock: #09080a;
+
+      --crimson: #ef4444;
+      --crimson-bright: #ff6b6b;
+      --crimson-dim: rgba(239, 68, 68, 0.16);
+      --grad-red: linear-gradient(135deg, #7f1d1d 0%, #dc2626 55%, #ef4444 100%);
+      --grad-hero: linear-gradient(135deg, #1b090d 0%, #0d0b0e 52%, #26080e 100%);
+      --grad-text: linear-gradient(90deg, #ffffff 0%, #fca5a5 48%, #ef4444 100%);
+
+      --emerald: #34d399;
+      --handle: #ff7a87;
+      --rose: #fb7185;
+      --rose-bg: rgba(244, 63, 94, 0.12);
+      --rose-border: rgba(244, 63, 94, 0.42);
+
+      --text: #f6f5f6;
+      --text-muted: #a69fa6;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hover: rgba(239, 68, 68, 0.36);
+      --border-crimson: rgba(239, 68, 68, 0.55);
+
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
 
     body {
+      margin: 0;
       min-height: 100vh;
-      background:
-        radial-gradient(900px 420px at 50% -120px, rgba(230, 0, 38, 0.22), transparent 65%),
-        radial-gradient(520px 320px at 88% 12%, rgba(245, 205, 48, 0.09), transparent 60%),
-        var(--bg-base);
-      color: var(--text);
       font-family: "Inter", system-ui, -apple-system, sans-serif;
-      padding: 28px 18px 48px;
+      color: var(--text);
+      background:
+        radial-gradient(900px 420px at 50% -8%, rgba(220, 38, 38, 0.22), transparent 65%),
+        linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-base) 100%);
+      padding: 24px 16px 56px;
+      display: flex;
+      justify-content: center;
       -webkit-font-smoothing: antialiased;
     }
 
-    .wrap {
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shell {
       width: 100%;
-      max-width: 860px;
-      margin: 0 auto;
-    }
-
-    /* Hero Header */
-    .hero {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(145deg, rgba(28, 28, 34, 0.92), rgba(14, 14, 18, 0.96));
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 22px 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      margin-bottom: 16px;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--crimson), #ff4d6d 48%, var(--gold));
-    }
-
-    .hero-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .badge-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      max-width: 980px;
       display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, rgba(230, 0, 38, 0.25), rgba(245, 205, 48, 0.14));
-      border: 1px solid rgba(230, 0, 38, 0.45);
-      color: var(--gold);
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      box-shadow: 0 0 24px var(--crimson-glow);
+      gap: 14px;
+      align-content: start;
     }
 
-    .eyebrow {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #ff6b81;
-    }
-
-    h1 {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: clamp(20px, 3vw, 26px);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-top: 2px;
-    }
-
-    .meta-bar {
+    .hero {
+      border-radius: 18px;
+      padding: 16px 20px;
+      background: var(--grad-hero);
+      border: 1px solid rgba(239, 68, 68, 0.28);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-left {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--crimson-dim);
+      border: 1px solid rgba(239, 68, 68, 0.42);
+      color: var(--crimson-bright);
+    }
+
+    .chip.muted {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--emerald);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .pulse-dot.err {
+      background: var(--rose);
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(20px, 2.8vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      background: var(--grad-text);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 7px 12px;
+      padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--glass);
       border: 1px solid var(--border);
       font-size: 12px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 10px var(--ok);
-      animation: pulse 2s infinite;
+    .pill strong {
+      color: var(--crimson-bright);
+      font-weight: 700;
     }
 
-    .dot.err { background: var(--err); box-shadow: 0 0 10px var(--err); animation: none; }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
+    .card {
+      background: linear-gradient(180deg, rgba(22, 11, 15, 0.92) 0%, var(--glass) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      display: grid;
+      gap: 14px;
     }
 
-    /* Controls & Stats */
     .toolbar {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
       gap: 10px;
+      align-items: stretch;
     }
 
-    .stat {
-      background: var(--bg-elevated);
+    .stat-card {
+      background: var(--dock);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 14px;
-      backdrop-filter: blur(12px);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      display: grid;
+      gap: 3px;
+      min-width: 0;
     }
 
-    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-    .stat-val {
-      margin-top: 4px;
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 16px;
+    .stat-label {
+      font-size: 10.5px;
       font-weight: 700;
-      color: var(--gold);
-      font-variant-numeric: tabular-nums;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .stat-val.accent {
+      color: var(--crimson-bright);
     }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 16px;
+      border: 0;
       border-radius: 12px;
-      border: 1px solid rgba(230, 0, 38, 0.5);
-      background: linear-gradient(135deg, rgba(230, 0, 38, 0.24), rgba(24, 24, 27, 0.95));
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
+      padding: 10px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .btn:hover {
-      border-color: var(--gold);
-      box-shadow: 0 8px 24px rgba(230, 0, 38, 0.28);
-      transform: translateY(-1px);
-    }
-
-    .btn:active { transform: translateY(0); }
-    .btn.loading svg { animation: spin 0.8s linear infinite; }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .progress-wrap {
-      height: 3px;
-      width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 100%;
-      transform-origin: left center;
-      background: linear-gradient(90deg, var(--crimson), var(--gold));
-      transition: transform 0.25s linear;
-    }
-
-    /* Podium Top 3 */
-    .podium {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .podium-card {
-      position: relative;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      transition: transform 0.18s ease, border-color 0.18s ease;
-    }
-
-    .podium-card:hover { transform: translateY(-2px); }
-
-    .podium-card.rank-1 {
-      border-color: rgba(245, 205, 48, 0.55);
-      background: linear-gradient(160deg, rgba(245, 205, 48, 0.11), rgba(18, 18, 22, 0.96) 58%);
-      box-shadow: 0 14px 36px rgba(245, 205, 48, 0.12);
-    }
-
-    .podium-card.rank-2 { border-color: rgba(212, 212, 216, 0.35); }
-    .podium-card.rank-3 { border-color: rgba(230, 0, 38, 0.45); }
-
-    .medal {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 8px;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .btn-accent {
+      background: var(--grad-red);
+      color: #fff;
+      border: 1px solid rgba(255, 107, 107, 0.35);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      border-color: var(--crimson-bright);
+    }
+
+    .btn.loading svg {
+      animation: spin 0.72s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--dock);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      background: var(--grad-red);
+      transition: transform 0.2s linear;
+    }
+
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .podium-card {
+      background: var(--dock);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .podium-card:hover {
+      border-color: var(--border-hover);
+      background: var(--glass-strong);
+    }
+
+    .podium-card.rank-1 {
+      border-color: var(--border-crimson);
+      background: linear-gradient(160deg, rgba(153, 27, 27, 0.32) 0%, var(--glass-strong) 100%);
+    }
+
+    .podium-card.rank-2 {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .podium-card.rank-3 {
+      border-color: rgba(239, 68, 68, 0.32);
+    }
+
+    .podium-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .podium-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.04em;
-      margin-bottom: 10px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      color: var(--text);
     }
 
-    .rank-1 .medal { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 205, 48, 0.4); }
-    .rank-2 .medal { background: rgba(212, 212, 216, 0.12); color: var(--silver); border: 1px solid rgba(212, 212, 216, 0.3); }
-    .rank-3 .medal { background: rgba(230, 0, 38, 0.16); color: #ff6b81; border: 1px solid rgba(230, 0, 38, 0.4); }
-
-    .p-name { font-weight: 700; font-size: 15px; truncate: ellipsis; white-space: nowrap; overflow: hidden; }
-    .p-amount {
-      margin-top: 6px;
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--gold);
-      font-variant-numeric: tabular-nums;
+    .rank-1 .rank-badge {
+      background: var(--crimson-dim);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: var(--crimson-bright);
     }
-    .p-msg {
-      margin-top: 8px;
+
+    .podium-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .avatar-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
       font-size: 12px;
-      color: var(--muted);
+      font-weight: 700;
+      color: var(--crimson-bright);
+    }
+
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .podium-identity {
+      min-width: 0;
+    }
+
+    .podium-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .podium-handle {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--handle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .podium-amount {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--crimson-bright);
+    }
+
+    .podium-msg {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      min-height: 32px;
+      min-height: 34px;
     }
-    .p-time { margin-top: 10px; font-size: 11px; color: #71717a; font-variant-numeric: tabular-nums; }
 
-    /* Rows */
-    .list { display: flex; flex-direction: column; gap: 10px; }
+    .list {
+      display: grid;
+      gap: 8px;
+    }
 
     .row {
       display: grid;
-      grid-template-columns: 56px 1fr auto;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
       align-items: center;
-      gap: 14px;
-      padding: 14px 18px;
-      background: var(--bg-card);
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--dock);
       border: 1px solid var(--border);
-      border-radius: 15px;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: border-color 0.16s ease, background 0.16s ease;
     }
 
-    .row:hover { background: var(--bg-hover); border-color: rgba(255, 255, 255, 0.16); }
+    .row:hover {
+      border-color: var(--border-hover);
+      background: var(--glass-strong);
+    }
 
-    .rank {
-      height: 38px;
-      border-radius: 11px;
+    .row-rank {
+      height: 34px;
+      border-radius: 9px;
       display: grid;
       place-items: center;
-      font-family: "Space Grotesk", sans-serif;
+      font-size: 12.5px;
       font-weight: 700;
-      font-size: 14px;
-      background: rgba(255, 255, 255, 0.05);
-      color: #d4d4d8;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .name { font-weight: 600; font-size: 15px; }
-    .msg { font-size: 12.5px; color: var(--muted); margin-top: 3px; word-break: break-word; }
-
-    .right { text-align: right; }
-    .amount {
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700;
-      font-size: 15px;
-      color: var(--gold);
-      font-variant-numeric: tabular-nums;
-    }
-    .time { font-size: 11px; color: #71717a; margin-top: 2px; font-variant-numeric: tabular-nums; }
-
-    .state {
-      padding: 28px 20px;
-      text-align: center;
-      background: var(--bg-card);
+      background: var(--glass-strong);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      color: var(--muted);
-      font-size: 14px;
+      color: var(--text-muted);
     }
 
-    @media (max-width: 700px) {
-      .toolbar { grid-template-columns: 1fr; }
-      .controls { justify-content: flex-end; }
-      .podium { grid-template-columns: 1fr; }
-      .row { grid-template-columns: 48px 1fr; }
-      .right { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; padding-top: 8px; border-top: 1px solid var(--border); }
+    .row-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .row-text {
+      min-width: 0;
+    }
+
+    .row-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .row-handle {
+      margin-left: 6px;
+      font-size: 11px;
+      color: var(--handle);
+      font-weight: 600;
+    }
+
+    .row-msg {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .row-right {
+      text-align: right;
+    }
+
+    .row-amount {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--crimson-bright);
+    }
+
+    .row-time {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .alert-box {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+      background: var(--dock);
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .alert-box.err {
+      border-color: var(--rose-border);
+      background: var(--rose-bg);
+      color: #fecdd3;
+    }
+
+    @media (max-width: 820px) {
+      .toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .toolbar .btn-accent {
+        grid-column: 1 / -1;
+      }
+      .podium {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+      .row {
+        grid-template-columns: 44px minmax(0, 1fr);
+      }
+      .row-right {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <main class="shell">
     <header class="hero">
-      <div class="hero-top">
-        <div class="brand">
-          <div class="badge-icon">XT</div>
-          <div>
-            <div class="eyebrow">Live Support Wall</div>
-            <h1>Top Donatur Saweria</h1>
-          </div>
+      <div class="hero-left">
+        <div class="chip-row">
+          <span class="chip"><span class="pulse-dot" id="statusDot"></span><span id="statusText">Live</span></span>
+          <span class="chip muted">Xennith Tech</span>
+          <span class="chip muted">Roblox Avatar</span>
         </div>
-        <div class="meta-bar">
-          <div class="pill">
-            <span class="dot" id="statusDot"></span>
-            <span id="statusText">Menghubungkan...</span>
-          </div>
-          <div class="pill" id="lastSync">WIB: -</div>
-        </div>
+        <h1 class="hero-title">Top Donatur Saweria</h1>
+        <p class="hero-sub">Tulis <code>@username</code> atau <code>rbx:username</code> di pesan Saweria untuk menampilkan karakter Roblox.</p>
+      </div>
+      <div class="hero-meta">
+        <div class="pill">Sync <strong class="mono" id="lastSync">-</strong></div>
       </div>
     </header>
 
-    <section class="toolbar">
-      <div class="stats">
-        <div class="stat">
-          <div class="stat-label">Total Top Ditampilkan</div>
-          <div class="stat-val" id="totalSum">Rp. 0</div>
+    <section class="card">
+      <div class="toolbar">
+        <div class="stat-card">
+          <span class="stat-label">Pemimpin</span>
+          <span class="stat-val" id="topLeader">-</span>
         </div>
-        <div class="stat">
-          <div class="stat-label">Pemimpin Saat Ini</div>
-          <div class="stat-val" id="topLeader">-</div>
+        <div class="stat-card">
+          <span class="stat-label">Total Top</span>
+          <span class="stat-val accent mono" id="totalSum">Rp. 0</span>
         </div>
-      </div>
-      <div class="controls">
-        <button class="btn" id="refreshBtn" type="button">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="stat-card">
+          <span class="stat-label">Donatur Tampil</span>
+          <span class="stat-val mono" id="donorCount">0</span>
+        </div>
+        <button class="btn btn-accent" id="refreshBtn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36" />
             <polyline points="21 3 21 9 15 9" />
           </svg>
           Refresh
         </button>
       </div>
-    </section>
 
-    <div class="progress-wrap" title="Auto-refresh tiap 15 detik">
-      <div class="progress-bar" id="progressBar"></div>
-    </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
 
-    <section class="podium" id="podium" hidden></section>
-    <section class="list" id="leaderboard">
-      <div class="state">Mengambil leaderboard...</div>
+      <section class="podium" id="podium" hidden></section>
+      <section class="list" id="leaderboard">
+        <div class="alert-box">Mengambil data leaderboard...</div>
+      </section>
     </section>
-  </div>
+  </main>
 
   <script>
     const API_URL = "/saweria/leaderboard?limit=15";
     const REFRESH_MS = 15000;
+    const avatarCache = new Map();
     let lastFetchAt = Date.now();
     let isFetching = false;
 
@@ -432,7 +610,6 @@
         timeZone: "Asia/Jakarta",
         day: "2-digit",
         month: "short",
-        year: "numeric",
         hour: "2-digit",
         minute: "2-digit"
       }) + " WIB";
@@ -443,6 +620,57 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
 
+    const initials = (name) => {
+      const clean = String(name || "A").trim();
+      return clean.slice(0, 2).toUpperCase();
+    };
+
+    function extractRobloxUsername(item) {
+      const msg = String(item.last_message || "");
+      const tagged = msg.match(/(?:rbx:|@)([A-Za-z0-9_]{2,20})\b/i);
+      if (tagged) return tagged[1];
+
+      const name = String(item.name || "").trim();
+      if (/^[A-Za-z0-9_]{3,20}$/.test(name) && !/^(anonim|anonymous|guest|someguy|admin)$/i.test(name)) {
+        return name;
+      }
+      return null;
+    }
+
+    async function resolveAvatar(username) {
+      const key = username.toLowerCase();
+      if (avatarCache.has(key)) return avatarCache.get(key);
+
+      const promise = fetch(`/roblox/avatar?username=${encodeURIComponent(username)}&type=bust`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => (d && d.found && d.imageUrl ? { imageUrl: d.imageUrl, username: d.username || username } : null))
+        .catch(() => null);
+
+      avatarCache.set(key, promise);
+      return promise;
+    }
+
+    async function hydrateAvatars(rows) {
+      const targets = rows
+        .map((item, idx) => ({ idx, username: extractRobloxUsername(item) }))
+        .filter((x) => x.username);
+
+      await Promise.all(
+        targets.map(async ({ idx, username }) => {
+          const data = await resolveAvatar(username);
+          if (!data) return;
+          const slot = document.querySelector(`[data-avatar-slot="${idx}"]`);
+          if (slot) {
+            slot.innerHTML = `<img src="${escapeHtml(data.imageUrl)}" alt="${escapeHtml(data.username)}" loading="lazy" />`;
+          }
+          const handleSlot = document.querySelector(`[data-handle-slot="${idx}"]`);
+          if (handleSlot) {
+            handleSlot.textContent = `@${data.username}`;
+          }
+        })
+      );
+    }
+
     function renderPodium(topThree) {
       const el = document.getElementById("podium");
       if (!topThree.length) {
@@ -450,17 +678,27 @@
         el.innerHTML = "";
         return;
       }
-      const labels = ["TOP 1 • GOLD", "TOP 2", "TOP 3"];
       el.hidden = false;
-      el.innerHTML = topThree.map((item, i) => `
-        <article class="podium-card rank-${i + 1}">
-          <div class="medal">${labels[i]}</div>
-          <div class="p-name">${escapeHtml(item.name || "Anonim")}</div>
-          <div class="p-amount">${formatRp(item.total)}</div>
-          <div class="p-msg">${escapeHtml(item.last_message || "Tidak ada pesan.")}</div>
-          <div class="p-time">${formatWIB(item.updated_at)}</div>
-        </article>
-      `).join("");
+      el.innerHTML = topThree.map((item, i) => {
+        const detected = extractRobloxUsername(item);
+        return `
+          <article class="podium-card rank-${i + 1}">
+            <div class="podium-top">
+              <span class="rank-badge mono">#${i + 1}</span>
+              <span class="podium-time mono">${formatWIB(item.updated_at)}</span>
+            </div>
+            <div class="podium-head">
+              <div class="avatar-box" data-avatar-slot="${i}">${escapeHtml(initials(item.name))}</div>
+              <div class="podium-identity">
+                <div class="podium-name">${escapeHtml(item.name || "Anonim")}</div>
+                <div class="podium-handle mono" data-handle-slot="${i}">${detected ? "@" + escapeHtml(detected) : ""}</div>
+              </div>
+            </div>
+            <div class="podium-amount mono">${formatRp(item.total)}</div>
+            <div class="podium-msg">${escapeHtml(item.last_message || "-")}</div>
+          </article>
+        `;
+      }).join("");
     }
 
     function renderRows(rest) {
@@ -470,19 +708,26 @@
         return;
       }
       el.innerHTML = rest.map((item, i) => {
-        const rank = i + 4;
+        const idx = i + 3;
+        const detected = extractRobloxUsername(item);
         return `
-          <div class="row">
-            <div class="rank">#${rank}</div>
-            <div>
-              <div class="name">${escapeHtml(item.name || "Anonim")}</div>
-              <div class="msg">${escapeHtml(item.last_message || "Tidak ada pesan.")}</div>
+          <article class="row">
+            <div class="row-rank mono">#${idx + 1}</div>
+            <div class="row-main">
+              <div class="avatar-box" data-avatar-slot="${idx}">${escapeHtml(initials(item.name))}</div>
+              <div class="row-text">
+                <div class="row-name">
+                  ${escapeHtml(item.name || "Anonim")}
+                  <span class="row-handle mono" data-handle-slot="${idx}">${detected ? "@" + escapeHtml(detected) : ""}</span>
+                </div>
+                <div class="row-msg">${escapeHtml(item.last_message || "-")}</div>
+              </div>
             </div>
-            <div class="right">
-              <div class="amount">${formatRp(item.total)}</div>
-              <div class="time">${formatWIB(item.updated_at)}</div>
+            <div class="row-right">
+              <div class="row-amount mono">${formatRp(item.total)}</div>
+              <div class="row-time mono">${formatWIB(item.updated_at)}</div>
             </div>
-          </div>
+          </article>
         `;
       }).join("");
     }
@@ -497,6 +742,7 @@
       const syncEl = document.getElementById("lastSync");
       const totalSumEl = document.getElementById("totalSum");
       const topLeaderEl = document.getElementById("topLeader");
+      const donorCountEl = document.getElementById("donorCount");
       const listEl = document.getElementById("leaderboard");
 
       btn.classList.add("loading");
@@ -508,10 +754,11 @@
 
         if (!Array.isArray(rows) || rows.length === 0) {
           renderPodium([]);
-          listEl.innerHTML = `<div class="state">Belum ada data donasi di leaderboard.</div>`;
+          listEl.innerHTML = `<div class="alert-box">Belum ada data donasi di leaderboard.</div>`;
           totalSumEl.textContent = "Rp. 0";
           topLeaderEl.textContent = "-";
-          statusEl.textContent = "Live • 0 donatur";
+          donorCountEl.textContent = "0";
+          statusEl.textContent = "Live • 0";
           dot.classList.remove("err");
           return;
         }
@@ -519,23 +766,21 @@
         const sum = rows.reduce((acc, r) => acc + (Number(r.total) || 0), 0);
         totalSumEl.textContent = formatRp(sum);
         topLeaderEl.textContent = rows[0].name || "Anonim";
+        donorCountEl.textContent = String(rows.length);
 
         renderPodium(rows.slice(0, 3));
         renderRows(rows.slice(3));
+        await hydrateAvatars(rows);
 
-        if (rows.length <= 3) {
-          listEl.innerHTML = "";
-        }
-
-        statusEl.textContent = `Live • ${rows.length} donatur`;
+        statusEl.textContent = `Live • ${rows.length}`;
         dot.classList.remove("err");
         syncEl.textContent = formatWIB(new Date().toISOString());
         lastFetchAt = Date.now();
       } catch (err) {
         dot.classList.add("err");
-        statusEl.textContent = "Offline / Error";
+        statusEl.textContent = "Error";
         renderPodium([]);
-        listEl.innerHTML = `<div class="state">Gagal memuat leaderboard: ${escapeHtml(err.message)}</div>`;
+        listEl.innerHTML = `<div class="alert-box err">Gagal memuat leaderboard: ${escapeHtml(err.message)}</div>`;
       } finally {
         btn.classList.remove("loading");
         isFetching = false;
