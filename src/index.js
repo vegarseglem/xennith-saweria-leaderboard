@@ -265,7 +265,7 @@ export default {
       });
     }
 
-    // 5. Fallback ke static assets (public/index.html)
+    // 5. Fallback ke static assets (public/index.html, public/og.svg)
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
